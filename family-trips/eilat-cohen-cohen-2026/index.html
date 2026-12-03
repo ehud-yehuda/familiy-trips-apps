@@ -3,7 +3,719 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>טיול אילת 2026 | פישר-כהן וכהן</title><!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>טיול אילת 2026 | פישר-כהן וכהן</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Rubik', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen pb-24">
+
+  <!-- Header -->
+  <header class="bg-amber-800 text-white p-4 shadow-md sticky top-0 z-50">
+    <div class="max-w-md mx-auto flex justify-between items-center">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">🏜️ טיול אילת ומכתש רמון</h1>
+        <p class="text-xs text-amber-200 mt-0.5">2 משפחות (פישר-כהן וכהן) • 12 משתתפים • צימר באילת</p>
+      </div>
+      <div id="status-indicator" class="flex items-center gap-1.5 bg-amber-950/60 px-2.5 py-1 rounded-full text-[10px] text-amber-200 border border-amber-700">
+        <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="status-text">פעיל</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="max-w-md mx-auto px-4 mt-3">
+    <div class="grid grid-cols-3 gap-1 bg-white p-1 rounded-xl shadow-sm border border-slate-200 text-center text-xs font-bold">
+      <button onclick="switchTab('schedule')" id="tab-schedule" class="py-2.5 rounded-lg bg-amber-700 text-white transition-colors">🗺️ לו"ז ומסלולים</button>
+      <button onclick="switchTab('food')" id="tab-food" class="py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 transition-colors">🍲 רשימת אוכל</button>
+      <button onclick="switchTab('gear')" id="tab-gear" class="py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 transition-colors">🎒 רשימת ציוד</button>
+    </div>
+  </div>
+
+  <main class="max-w-md mx-auto px-4 mt-3 space-y-4">
+
+    <!-- ==================== TAB 1: SCHEDULE ==================== -->
+    <section id="view-schedule" class="space-y-4">
+      <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
+        <details class="text-xs">
+          <summary class="font-bold text-amber-800 cursor-pointer py-1">➕ הוספת פעילות / עצירה ללו"ז</summary>
+          <form onsubmit="addScheduleItem(event)" class="mt-2 space-y-2">
+            <div class="flex gap-2">
+              <select id="sched-day" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white w-1/3">
+                <option value="sunday">יום ראשון</option>
+                <option value="monday">יום שני</option>
+                <option value="tuesday">יום שלישי</option>
+              </select>
+              <input id="sched-time" type="text" placeholder="שעה (למשל 11:00)" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs w-2/3 focus:ring-2 focus:ring-amber-500 focus:outline-none" required>
+            </div>
+            <input id="sched-title" type="text" placeholder="כותרת הפעילות" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none" required>
+            <input id="sched-desc" type="text" placeholder="פירוט / הערות (אופציונלי)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            <button type="submit" class="w-full bg-amber-700 text-white py-1.5 rounded-lg text-xs font-bold hover:bg-amber-800">הוסף אירוע</button>
+          </form>
+        </details>
+      </div>
+
+      <!-- ראשון -->
+      <div class="bg-white p-4 rounded-xl shadow-sm border-r-4 border-amber-600">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="font-bold text-slate-900 text-sm">יום ראשון: מכתש רמון בדרך לאילת</h2>
+          <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded">יום 1</span>
+        </div>
+        <div id="schedule-list-sunday" class="space-y-3"></div>
+      </div>
+
+      <!-- שני -->
+      <div class="bg-white p-4 rounded-xl shadow-sm border-r-4 border-rose-600">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="font-bold text-slate-900 text-sm">יום שני: הרי אילת ופויקה בצימר</h2>
+          <span class="bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded">יום 2</span>
+        </div>
+        <div id="schedule-list-monday" class="space-y-3"></div>
+      </div>
+
+      <!-- שלישי -->
+      <div class="bg-white p-4 rounded-xl shadow-sm border-r-4 border-sky-600">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="font-bold text-slate-900 text-sm">יום שלישי: חוף אילת וחזרה הביתה</h2>
+          <span class="bg-sky-100 text-sky-800 text-[10px] font-bold px-2 py-0.5 rounded">יום 3</span>
+        </div>
+        <div id="schedule-list-tuesday" class="space-y-3"></div>
+      </div>
+
+      <div class="text-center">
+        <button onclick="resetScheduleDefaults()" class="text-[11px] text-slate-400 hover:text-amber-700 underline">איפוס לו"ז לברירת מחדל</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: FOOD ==================== -->
+    <section id="view-food" class="hidden space-y-3">
+      <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
+        <form onsubmit="addFoodItem(event)" class="space-y-2">
+          <div class="flex gap-2">
+            <input id="food-input" type="text" placeholder="שם המצרך..." class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none" required>
+            <input id="food-qty" type="text" placeholder="כמות (למשל: 3 ק&quot;ג)" class="w-1/3 border border-slate-300 rounded-lg px-2 py-1.5 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none" required>
+          </div>
+          <div class="flex gap-2">
+            <select id="food-assignee" class="flex-1 border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white font-medium">
+              <option value="קנייה">🛒 קנייה</option>
+              <option value="טרם שובץ">טרם שובץ</option>
+              <option value="פישר-כהן">פישר-כהן</option>
+              <option value="כהן (יערה ויאיר)">כהן (יערה ויאיר)</option>
+            </select>
+            <button type="submit" class="bg-amber-700 text-white px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-amber-800">+ הוסף מצרך</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="flex items-center justify-between text-[11px] text-slate-500 px-1">
+        <span>ניתן לערוך את הכמות ישירות בתיבת הטקסט שלה</span>
+        <button onclick="resetFoodDefaults()" class="text-amber-700 underline font-semibold">איפוס לברירת מחדל</button>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <ul id="food-list" class="divide-y divide-slate-100 text-xs"></ul>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: GEAR ==================== -->
+    <section id="view-gear" class="hidden space-y-3">
+      <!-- תזכורת כלים רב פעמיים -->
+      <div class="bg-amber-50 border border-amber-200 text-amber-900 px-3 py-2 rounded-xl text-[11px] font-medium flex items-center gap-2">
+        <span>🍽️</span>
+        <span>תזכורת: כל משפחה מביאה <strong>כלים רב-פעמיים לעצמה</strong> (צלחות, כוסות וסכו"ם) + ביגוד אישי.</span>
+      </div>
+
+      <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
+        <form onsubmit="addGearItem(event)" class="space-y-2">
+          <div class="flex gap-2">
+            <input id="gear-input" type="text" placeholder="פריט ציוד משותף..." class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none" required>
+            <input id="gear-qty" type="text" placeholder="כמות (למשל: 1 יח')" class="w-1/3 border border-slate-300 rounded-lg px-2 py-1.5 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none" required>
+          </div>
+          <div class="flex gap-2">
+            <select id="gear-assignee" class="flex-1 border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white font-medium">
+              <option value="טרם שובץ">טרם שובץ</option>
+              <option value="פישר-כהן">פישר-כהן</option>
+              <option value="כהן (יערה ויאיר)">כהן (יערה ויאיר)</option>
+            </select>
+            <button type="submit" class="bg-amber-700 text-white px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-amber-800">+ הוסף ציוד</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="flex items-center justify-between text-[11px] text-slate-500 px-1">
+        <span>ניתן לערוך את הכמות ישירות בתיבת הטקסט שלה</span>
+        <button onclick="resetGearDefaults()" class="text-amber-700 underline font-semibold">איפוס לברירת מחדל</button>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <ul id="gear-list" class="divide-y divide-slate-100 text-xs"></ul>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCf5swfGHgCocFeBPT8nmrx_pgCQr_InD4",
+      authDomain: "carmel--trip.firebaseapp.com",
+      databaseURL: "https://carmel--trip-default-rtdb.firebaseio.com",
+      projectId: "carmel--trip",
+      storageBucket: "carmel--trip.firebasestorage.app",
+      messagingSenderId: "799100537624",
+      appId: "1:799100537624:web:fef75dbf131720d0ccac6d",
+      measurementId: "G-Y9H92G303G"
+    };
+
+    const DB_ROOT = 'eilat_cohen_cohen_2026';
+
+    let db = null;
+    const isFirebaseConfigured = !firebaseConfig.apiKey.includes("YOUR_API_KEY");
+
+    if (isFirebaseConfigured) {
+      try {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+        document.getElementById('status-text').innerText = "ענן מסונכרן";
+      } catch (err) {
+        console.warn("שגיאה ב-Firebase", err);
+      }
+    } else {
+      document.getElementById('status-text').innerText = "מצב מקומי";
+    }
+
+    const defaultSchedule = [
+      { id: "s1", day: "sunday", time: "09:30", title: "מכתש רמון: עין סהרונים ופרסת נקרות", desc: "יציאה מוקדמת מהמרכז, חניה בחניון בארות/עין סהרונים ותחילת מסלול." },
+      { id: "s2", day: "sunday", time: "13:00", title: "ארוחת צהריים בגב ילק", desc: "פריסת לחמניות, טונה, תירס, חמוצים וירקות ליד הגב." },
+      { id: "s3", day: "sunday", time: "16:30", title: "נסיעה לאילת והתמקמות בצימר", desc: "פריקת ציוד, התארגנות בחדרים והדלקת מנגל." },
+      { id: "s4", day: "sunday", time: "19:00", title: "ארוחת ערב: על האש בצימר", desc: "פרגיות, קבבים, נקניקיות, סטייקים וסלטים." },
+      { id: "s5", day: "monday", time: "08:00", title: "ארוחת בוקר: חביתות וגבינות", desc: "הכנת כריכים ומילוי מים למסלול (ולקנות בשר טרי לפויקה בדרך)." },
+      { id: "s6", day: "monday", time: "09:30", title: "טיול בהרי אילת (הקניון האדום / נחל מפלים / הר שלמה)", desc: "מסלול מותאם לילדים + צהריים של שימורים ולחמניות בשטח." },
+      { id: "s7", day: "monday", time: "18:00", title: "ארוחת ערב: פויקה בחצר הצימר", desc: "בישול איטי של בשר וירקות שורש על גחלים." },
+      { id: "s8", day: "tuesday", time: "08:30", title: "בוקר חביתות וקיפול הצימר", desc: "אריזת ציוד ופינוי החדרים." },
+      { id: "s9", day: "tuesday", time: "10:30", title: "זמן חוף באילת + צהריים", desc: "שנורקלים, רביצה על המחצלת וארוחת צהריים של לחמניות ושימורים." },
+      { id: "s10", day: "tuesday", time: "15:00", title: "יציאה צפונה חזרה הביתה", desc: "עצירת התרעננות בדרך." }
+    ];
+
+    // רשימת אוכל מפוצלת — מוצר אחד בלבד בכל שורה
+    const initialFood = [
+      // מהבית (פישר-כהן)
+      { id: "f01", name: "שמן זית", qty: "1 בקבוק", assignee: "פישר-כהן", done: false },
+      { id: "f02", name: "שמן לטיגון", qty: "1 בקבוק", assignee: "פישר-כהן", done: false },
+      { id: "f03", name: "מלח", qty: "1 יח'", assignee: "פישר-כהן", done: false },
+      { id: "f04", name: "פלפל שחור", qty: "1 יח'", assignee: "פישר-כהן", done: false },
+      { id: "f05", name: "פפריקה", qty: "1 יח'", assignee: "פישר-כהן", done: false },
+      { id: "f06", name: "כמון / תבלין לפויקה", qty: "1 יח'", assignee: "פישר-כהן", done: false },
+      { id: "f07", name: "קפה שחור", qty: "1 שקית", assignee: "פישר-כהן", done: false },
+      { id: "f08", name: "נס קפה", qty: "1 צנצנת", assignee: "פישר-כהן", done: false },
+      { id: "f09", name: "תה", qty: "1 קופסה", assignee: "פישר-כהן", done: false },
+      { id: "f10", name: "סוכר", qty: "1 ק\"ג", assignee: "פישר-כהן", done: false },
+
+      // מאפים
+      { id: "f11", name: "לחמניות טריות (ליום א' + השלמה באילת)", qty: "30 יח'", assignee: "קנייה", done: false },
+      { id: "f12", name: "פיתות (לעל האש)", qty: "2 חבילות", assignee: "קנייה", done: false },
+      { id: "f13", name: "לחם פרוס", qty: "2 כיכרות", assignee: "קנייה", done: false },
+
+      // שימורים וממרחים
+      { id: "f14", name: "שימורי טונה", qty: "10 קופסאות", assignee: "קנייה", done: false },
+      { id: "f15", name: "שימורי תירס מתוק", qty: "5 קופסאות", assignee: "קנייה", done: false },
+      { id: "f16", name: "מלפפונים חמוצים", qty: "3 קופסאות", assignee: "קנייה", done: false },
+      { id: "f17", name: "זיתים מגולענים", qty: "2 קופסאות", assignee: "קנייה", done: false },
+      { id: "f18", name: "חומוס", qty: "2 קופסאות גדולות", assignee: "קנייה", done: false },
+      { id: "f19", name: "טחינה גולמית", qty: "1 בקבוק / צנצנת", assignee: "קנייה", done: false },
+      { id: "f20", name: "מיונז", qty: "1 צנצנת / בקבוק", assignee: "קנייה", done: false },
+      { id: "f21", name: "קטשופ", qty: "1 בקבוק", assignee: "קנייה", done: false },
+      { id: "f22", name: "ממרח שוקולד", qty: "1 קופסה", assignee: "קנייה", done: false },
+
+      // בוקר וחלב
+      { id: "f23", name: "ביצים (לחביתות בוקר שני ושלישי)", qty: "24 יח'", assignee: "קנייה", done: false },
+      { id: "f24", name: "גבינה לבנה / קוטג'", qty: "4 גביעים", assignee: "קנייה", done: false },
+      { id: "f25", name: "גבינה צהובה פרוסה", qty: "2 חבילות", assignee: "קנייה", done: false },
+      { id: "f26", name: "חלב עמיד", qty: "2 קרטונים", assignee: "קנייה", done: false },
+
+      // על האש (יום א')
+      { id: "f27", name: "פרגיות מתובלות (על האש)", qty: "2 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f28", name: "קבבים / המבורגרים (על האש)", qty: "1.5 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f29", name: "נקניקיות (על האש)", qty: "1 חבילה גדולה", assignee: "קנייה", done: false },
+      { id: "f30", name: "סטייקים / שיפודים (על האש)", qty: "1.5 ק\"ג", assignee: "קנייה", done: false },
+
+      // פויקה (יום ב' - לקנייה באילת)
+      { id: "f31", name: "בשר בקר קוביות / כרעי עוף (לפויקה באילת)", qty: "2.5 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f32", name: "רסק עגבניות (לפויקה)", qty: "2 קופסאות קטנות", assignee: "קנייה", done: false },
+      { id: "f33", name: "סילאן (לפויקה)", qty: "1 בקבוק", assignee: "קנייה", done: false },
+      { id: "f34", name: "יין אדום לבישול (לפויקה)", qty: "1 בקבוק", assignee: "קנייה", done: false },
+
+      // ירקות, פירות ושתייה
+      { id: "f35", name: "עגבניות", qty: "3 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f36", name: "מלפפונים", qty: "3 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f37", name: "גמבות / פלפלים", qty: "8 יח'", assignee: "קנייה", done: false },
+      { id: "f38", name: "לימונים", qty: "6 יח'", assignee: "קנייה", done: false },
+      { id: "f39", name: "פטרוזיליה / כוסברה", qty: "1 צרור", assignee: "קנייה", done: false },
+      { id: "f40", name: "בצל יבש", qty: "2 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f41", name: "שום", qty: "2 ראשים", assignee: "קנייה", done: false },
+      { id: "f42", name: "תפוחי אדמה (לפויקה)", qty: "2.5 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f43", name: "בטטות (לפויקה)", qty: "1.5 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f44", name: "גזר (לפויקה)", qty: "1 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f45", name: "תפוחים", qty: "2 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f46", name: "בננות", qty: "1.5 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f47", name: "קלמנטינות", qty: "2 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f48", name: "חטיפים מלוחים / מתוקים למסלולים", qty: "6 חבילות", assignee: "קנייה", done: false },
+      { id: "f49", name: "עוגיות לקפה", qty: "2 חבילות", assignee: "קנייה", done: false },
+      { id: "f50", name: "מים מינרליים", qty: "4 שישיות", assignee: "קנייה", done: false },
+      { id: "f51", name: "שתייה קלה / מיצים", qty: "4 בקבוקים", assignee: "קנייה", done: false }
+    ];
+
+    const initialGear = [
+      { id: "g1", name: "סיר פויקה + חצובה + כפפות עמידות לחום", qty: "1 סט", assignee: "פישר-כהן", done: false },
+      { id: "g2", name: "צידנית גדולה + קרחונים (לשינוע בשר ומוצרים)", qty: "1 יח'", assignee: "פישר-כהן", done: false },
+      { id: "g3", name: "קרש חיתוך + סכין שף טובה + מצקת", qty: "1 סט", assignee: "פישר-כהן", done: false },
+      { id: "g4", name: "מנגל + רשת + מלקחיים ונפנף", qty: "1 סט", assignee: "טרם שובץ", done: false },
+      { id: "g5", name: "פחמים + מדליק פחמים + גפרורים/מצית", qty: "2 שקים", assignee: "טרם שובץ", done: false },
+      { id: "g6", name: "מחצלת גדולה לחוף (ליום שלישי)", qty: "1 יח'", assignee: "טרם שובץ", done: false },
+      { id: "g7", name: "קערות סלט גדולות להגשה + קופסאות אחסון", qty: "3 קערות", assignee: "טרם שובץ", done: false },
+      { id: "g8", name: "מגבות נייר", qty: "3 גלילים", assignee: "טרם שובץ", done: false },
+      { id: "g9", name: "מגבונים לחים", qty: "2 חבילות", assignee: "טרם שובץ", done: false },
+      { id: "g10", name: "שקיות אשפה גדולות וחזקות", qty: "1 גליל", assignee: "טרם שובץ", done: false },
+      { id: "g11", name: "רדיד אלומיניום", qty: "1 גליל", assignee: "טרם שובץ", done: false }
+    ];
+
+    const KEY_FOOD = 'eilat_food_v2';
+    const KEY_GEAR = 'eilat_gear_v2';
+    const KEY_SCHED = 'eilat_sched_v2';
+
+    let localSchedule = JSON.parse(localStorage.getItem(KEY_SCHED)) || defaultSchedule;
+    let localFood = JSON.parse(localStorage.getItem(KEY_FOOD)) || initialFood;
+    let localGear = JSON.parse(localStorage.getItem(KEY_GEAR)) || initialGear;
+
+    function switchTab(tabId) {
+      ['schedule', 'food', 'gear'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.add('hidden');
+        document.getElementById(`tab-${t}`).className = 'py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 transition-colors';
+      });
+      document.getElementById(`view-${tabId}`).classList.remove('hidden');
+      document.getElementById(`tab-${tabId}`).className = 'py-2.5 rounded-lg bg-amber-700 text-white transition-colors';
+    }
+
+    function getBadgeClass(assignee) {
+      switch (assignee) {
+        case 'פישר-כהן': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        case 'כהן (יערה ויאיר)': return 'bg-blue-100 text-blue-800 border-blue-200';
+        case 'קנייה': return 'bg-amber-100 text-amber-800 border-amber-200 font-bold';
+        default: return 'bg-slate-100 text-slate-600 border-slate-200';
+      }
+    }
+
+    // --- SCHEDULE ---
+    function renderSchedule(items) {
+      const sunList = document.getElementById('schedule-list-sunday');
+      const monList = document.getElementById('schedule-list-monday');
+      const tueList = document.getElementById('schedule-list-tuesday');
+      sunList.innerHTML = '';
+      monList.innerHTML = '';
+      tueList.innerHTML = '';
+
+      items.forEach(item => {
+        const borderClass = item.day === 'sunday' ? 'border-amber-300' : (item.day === 'monday' ? 'border-rose-300' : 'border-sky-300');
+        const timeColor = item.day === 'sunday' ? 'text-amber-800' : (item.day === 'monday' ? 'text-rose-800' : 'text-sky-800');
+
+        const div = document.createElement('div');
+        div.className = `border-r-2 pr-3 py-1 flex justify-between items-start ${borderClass}`;
+        div.innerHTML = `
+          <div class="flex-1">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-xs ${timeColor}">${item.time}</span>
+              <span class="font-semibold text-xs text-slate-800">${item.title}</span>
+            </div>
+            ${item.desc ? `<p class="text-[11px] text-slate-500 mt-0.5">${item.desc}</p>` : ''}
+          </div>
+          <div class="flex items-center gap-1.5 text-slate-400">
+            <button onclick="editScheduleItem('${item.id}')" title="ערוך" class="hover:text-amber-700 text-xs">✏️</button>
+            <button onclick="deleteScheduleItem('${item.id}')" title="מחק" class="hover:text-rose-600 text-xs">🗑️</button>
+          </div>
+        `;
+        if (item.day === 'sunday') sunList.appendChild(div);
+        else if (item.day === 'monday') monList.appendChild(div);
+        else tueList.appendChild(div);
+      });
+    }
+
+    function addScheduleItem(e) {
+      e.preventDefault();
+      const day = document.getElementById('sched-day').value;
+      const time = document.getElementById('sched-time').value.trim();
+      const title = document.getElementById('sched-title').value.trim();
+      const desc = document.getElementById('sched-desc').value.trim();
+
+      const newItem = { id: 's_' + Date.now(), day, time, title, desc };
+      if (db) {
+        db.ref(`${DB_ROOT}/schedule/${newItem.id}`).set(newItem);
+      } else {
+        localSchedule.push(newItem);
+        localStorage.setItem(KEY_SCHED, JSON.stringify(localSchedule));
+        renderSchedule(localSchedule);
+      }
+      document.getElementById('sched-time').value = '';
+      document.getElementById('sched-title').value = '';
+      document.getElementById('sched-desc').value = '';
+    }
+
+    function editScheduleItem(id) {
+      const item = (db ? null : localSchedule.find(i => i.id === id));
+      const currentTitle = item ? item.title : '';
+      const currentTime = item ? item.time : '';
+
+      const newTime = prompt("שעה מעודכנת:", currentTime);
+      if (newTime === null) return;
+      const newTitle = prompt("כותרת הפעילות:", currentTitle);
+      if (newTitle === null) return;
+      const newDesc = prompt("פירוט:", item ? item.desc : '');
+
+      if (db) {
+        db.ref(`${DB_ROOT}/schedule/${id}`).update({ time: newTime, title: newTitle, desc: newDesc });
+      } else {
+        if (item) {
+          item.time = newTime;
+          item.title = newTitle;
+          item.desc = newDesc;
+          localStorage.setItem(KEY_SCHED, JSON.stringify(localSchedule));
+          renderSchedule(localSchedule);
+        }
+      }
+    }
+
+    function deleteScheduleItem(id) {
+      if (!confirm("למחוק אירוע זה מהלו\"ז?")) return;
+      if (db) {
+        db.ref(`${DB_ROOT}/schedule/${id}`).remove();
+      } else {
+        localSchedule = localSchedule.filter(i => i.id !== id);
+        localStorage.setItem(KEY_SCHED, JSON.stringify(localSchedule));
+        renderSchedule(localSchedule);
+      }
+    }
+
+    function writeScheduleDefaults() {
+      if (db) {
+        const schedMap = {};
+        defaultSchedule.forEach(i => schedMap[i.id] = i);
+        db.ref(`${DB_ROOT}/schedule`).set(schedMap);
+      } else {
+        localSchedule = [...defaultSchedule];
+        localStorage.setItem(KEY_SCHED, JSON.stringify(localSchedule));
+        renderSchedule(localSchedule);
+      }
+    }
+
+    function resetScheduleDefaults() {
+      if (!confirm("לאפס את הלו\"ז לברירת המחדל?")) return;
+      writeScheduleDefaults();
+    }
+
+    // --- FOOD ---
+    function renderFood(items) {
+      const listEl = document.getElementById('food-list');
+      listEl.innerHTML = '';
+      items.forEach(item => {
+        const li = document.createElement('li');
+        li.className = `p-3 flex items-center justify-between gap-2 ${item.done ? 'bg-slate-50 opacity-60' : ''}`;
+        const badge = getBadgeClass(item.assignee);
+
+        li.innerHTML = `
+          <div class="flex items-center gap-2 flex-1 min-w-0">
+            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleFood('${item.id}', ${!item.done})" class="rounded text-amber-700 h-4 w-4 cursor-pointer">
+            <div class="flex flex-col min-w-0 flex-1">
+              <span class="text-slate-800 font-semibold truncate ${item.done ? 'line-through text-slate-400' : ''}">${item.name}</span>
+              <div class="flex items-center gap-1.5 mt-1">
+                <span class="text-[10px] text-slate-400 font-medium">כמות:</span>
+                <input type="text" value="${item.qty || '1'}" onchange="saveFoodQty('${item.id}', this.value)" 
+                  class="w-32 bg-amber-50 text-amber-900 border border-amber-300 rounded px-1.5 py-0.5 text-xs font-bold focus:ring-1 focus:ring-amber-500 focus:outline-none">
+              </div>
+            </div>
+          </div>
+          
+          <div class="flex items-center gap-1">
+            <select onchange="changeFoodAssignee('${item.id}', this.value)" class="text-[11px] font-semibold rounded-lg px-2 py-1 border ${badge} focus:outline-none cursor-pointer">
+              <option value="קנייה" ${item.assignee === 'קנייה' ? 'selected' : ''}>🛒 קנייה</option>
+              <option value="טרם שובץ" ${item.assignee === 'טרם שובץ' ? 'selected' : ''}>טרם שובץ</option>
+              <option value="פישר-כהן" ${item.assignee === 'פישר-כהן' ? 'selected' : ''}>פישר-כהן</option>
+              <option value="כהן (יערה ויאיר)" ${item.assignee === 'כהן (יערה ויאיר)' ? 'selected' : ''}>כהן (יערה ויאיר)</option>
+            </select>
+            <button onclick="editFoodNamePrompt('${item.id}')" title="ערוך שם מצרך" class="text-slate-400 hover:text-amber-700 p-1">✏️</button>
+            <button onclick="deleteFoodItem('${item.id}')" title="מחק מוצר" class="text-slate-400 hover:text-rose-600 p-1">🗑️</button>
+          </div>
+        `;
+        listEl.appendChild(li);
+      });
+    }
+
+    function saveFoodQty(id, newQty) {
+      if (!newQty.trim()) return;
+      if (db) {
+        db.ref(`${DB_ROOT}/food/${id}/qty`).set(newQty.trim());
+      } else {
+        const item = localFood.find(i => i.id === id);
+        if (item) {
+          item.qty = newQty.trim();
+          localStorage.setItem(KEY_FOOD, JSON.stringify(localFood));
+        }
+      }
+    }
+
+    function addFoodItem(e) {
+      e.preventDefault();
+      const name = document.getElementById('food-input').value.trim();
+      const qty = document.getElementById('food-qty').value.trim() || '1 יח\'';
+      const assignee = document.getElementById('food-assignee').value;
+      if (!name) return;
+
+      const newItem = { id: 'f_' + Date.now(), name, qty, assignee, done: false };
+      if (db) {
+        db.ref(`${DB_ROOT}/food/${newItem.id}`).set(newItem);
+      } else {
+        localFood.unshift(newItem);
+        localStorage.setItem(KEY_FOOD, JSON.stringify(localFood));
+        renderFood(localFood);
+      }
+      document.getElementById('food-input').value = '';
+      document.getElementById('food-qty').value = '';
+    }
+
+    function editFoodNamePrompt(id) {
+      const item = (db ? null : localFood.find(i => i.id === id));
+      const oldName = item ? item.name : '';
+      const newName = prompt("ערוך שם מצרך:", oldName);
+      if (!newName || !newName.trim()) return;
+      
+      if (db) {
+        db.ref(`${DB_ROOT}/food/${id}/name`).set(newName.trim());
+      } else {
+        if (item) {
+          item.name = newName.trim();
+          localStorage.setItem(KEY_FOOD, JSON.stringify(localFood));
+          renderFood(localFood);
+        }
+      }
+    }
+
+    function deleteFoodItem(id) {
+      if (!confirm("להסיר מצרך זה מהרשימה?")) return;
+      if (db) {
+        db.ref(`${DB_ROOT}/food/${id}`).remove();
+      } else {
+        localFood = localFood.filter(i => i.id !== id);
+        localStorage.setItem(KEY_FOOD, JSON.stringify(localFood));
+        renderFood(localFood);
+      }
+    }
+
+    function toggleFood(id, done) {
+      if (db) {
+        db.ref(`${DB_ROOT}/food/${id}/done`).set(done);
+      } else {
+        const item = localFood.find(i => i.id === id);
+        if (item) item.done = done;
+        localStorage.setItem(KEY_FOOD, JSON.stringify(localFood));
+        renderFood(localFood);
+      }
+    }
+
+    function changeFoodAssignee(id, assignee) {
+      if (db) {
+        db.ref(`${DB_ROOT}/food/${id}/assignee`).set(assignee);
+      } else {
+        const item = localFood.find(i => i.id === id);
+        if (item) item.assignee = assignee;
+        localStorage.setItem(KEY_FOOD, JSON.stringify(localFood));
+        renderFood(localFood);
+      }
+    }
+
+    function writeFoodDefaults() {
+      if (db) {
+        const foodMap = {};
+        initialFood.forEach(item => foodMap[item.id] = item);
+        db.ref(`${DB_ROOT}/food`).set(foodMap);
+      } else {
+        localFood = [...initialFood];
+        localStorage.setItem(KEY_FOOD, JSON.stringify(localFood));
+        renderFood(localFood);
+      }
+    }
+
+    function resetFoodDefaults() {
+      if (!confirm("לאפס את רשימת האוכל לברירת המחדל עם כל הכמויות?")) return;
+      writeFoodDefaults();
+    }
+
+    // --- GEAR ---
+    function renderGear(items) {
+      const listEl = document.getElementById('gear-list');
+      listEl.innerHTML = '';
+      items.forEach(item => {
+        const li = document.createElement('li');
+        li.className = `p-3 flex items-center justify-between gap-2 ${item.done ? 'bg-slate-50 opacity-60' : ''}`;
+        const badge = getBadgeClass(item.assignee);
+
+        li.innerHTML = `
+          <div class="flex items-center gap-2 flex-1 min-w-0">
+            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleGear('${item.id}', ${!item.done})" class="rounded text-amber-700 h-4 w-4 cursor-pointer">
+            <div class="flex flex-col min-w-0 flex-1">
+              <span class="text-slate-800 font-semibold truncate ${item.done ? 'line-through text-slate-400' : ''}">${item.name}</span>
+              <div class="flex items-center gap-1.5 mt-1">
+                <span class="text-[10px] text-slate-400 font-medium">כמות:</span>
+                <input type="text" value="${item.qty || '1'}" onchange="saveGearQty('${item.id}', this.value)" 
+                  class="w-32 bg-slate-100 text-slate-700 border border-slate-300 rounded px-1.5 py-0.5 text-xs font-bold focus:ring-1 focus:ring-slate-400 focus:outline-none">
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1">
+            <select onchange="changeGearAssignee('${item.id}', this.value)" class="text-[11px] font-semibold rounded-lg px-2 py-1 border ${badge} focus:outline-none cursor-pointer">
+              <option value="טרם שובץ" ${item.assignee === 'טרם שובץ' ? 'selected' : ''}>טרם שובץ</option>
+              <option value="פישר-כהן" ${item.assignee === 'פישר-כהן' ? 'selected' : ''}>פישר-כהן</option>
+              <option value="כהן (יערה ויאיר)" ${item.assignee === 'כהן (יערה ויאיר)' ? 'selected' : ''}>כהן (יערה ויאיר)</option>
+            </select>
+            <button onclick="editGearNamePrompt('${item.id}')" title="ערוך שם פריט" class="text-slate-400 hover:text-amber-700 p-1">✏️</button>
+            <button onclick="deleteGearItem('${item.id}')" title="מחק פריט" class="text-slate-400 hover:text-rose-600 p-1">🗑️</button>
+          </div>
+        `;
+        listEl.appendChild(li);
+      });
+    }
+
+    function saveGearQty(id, newQty) {
+      if (!newQty.trim()) return;
+      if (db) {
+        db.ref(`${DB_ROOT}/gear/${id}/qty`).set(newQty.trim());
+      } else {
+        const item = localGear.find(i => i.id === id);
+        if (item) {
+          item.qty = newQty.trim();
+          localStorage.setItem(KEY_GEAR, JSON.stringify(localGear));
+        }
+      }
+    }
+
+    function addGearItem(e) {
+      e.preventDefault();
+      const name = document.getElementById('gear-input').value.trim();
+      const qty = document.getElementById('gear-qty').value.trim() || '1 יח\'';
+      const assignee = document.getElementById('gear-assignee').value;
+      if (!name) return;
+
+      const newItem = { id: 'g_' + Date.now(), name, qty, assignee, done: false };
+      if (db) {
+        db.ref(`${DB_ROOT}/gear/${newItem.id}`).set(newItem);
+      } else {
+        localGear.unshift(newItem);
+        localStorage.setItem(KEY_GEAR, JSON.stringify(localGear));
+        renderGear(localGear);
+      }
+      document.getElementById('gear-input').value = '';
+      document.getElementById('gear-qty').value = '';
+    }
+
+    function editGearNamePrompt(id) {
+      const item = (db ? null : localGear.find(i => i.id === id));
+      const oldName = item ? item.name : '';
+      const newName = prompt("ערוך שם פריט ציוד:", oldName);
+      if (!newName || !newName.trim()) return;
+
+      if (db) {
+        db.ref(`${DB_ROOT}/gear/${id}/name`).set(newName.trim());
+      } else {
+        if (item) {
+          item.name = newName.trim();
+          localStorage.setItem(KEY_GEAR, JSON.stringify(localGear));
+          renderGear(localGear);
+        }
+      }
+    }
+
+    function deleteGearItem(id) {
+      if (!confirm("להסיר פריט זה מרשימת הציוד?")) return;
+      if (db) {
+        db.ref(`${DB_ROOT}/gear/${id}`).remove();
+      } else {
+        localGear = localGear.filter(i => i.id !== id);
+        localStorage.setItem(KEY_GEAR, JSON.stringify(localGear));
+        renderGear(localGear);
+      }
+    }
+
+    function toggleGear(id, done) {
+      if (db) {
+        db.ref(`${DB_ROOT}/gear/${id}/done`).set(done);
+      } else {
+        const item = localGear.find(i => i.id === id);
+        if (item) item.done = done;
+        localStorage.setItem(KEY_GEAR, JSON.stringify(localGear));
+        renderGear(localGear);
+      }
+    }
+
+    function changeGearAssignee(id, assignee) {
+      if (db) {
+        db.ref(`${DB_ROOT}/gear/${id}/assignee`).set(assignee);
+      } else {
+        const item = localGear.find(i => i.id === id);
+        if (item) item.assignee = assignee;
+        localStorage.setItem(KEY_GEAR, JSON.stringify(localGear));
+        renderGear(localGear);
+      }
+    }
+
+    function writeGearDefaults() {
+      if (db) {
+        const gearMap = {};
+        initialGear.forEach(item => gearMap[item.id] = item);
+        db.ref(`${DB_ROOT}/gear`).set(gearMap);
+      } else {
+        localGear = [...initialGear];
+        localStorage.setItem(KEY_GEAR, JSON.stringify(localGear));
+        renderGear(localGear);
+      }
+    }
+
+    function resetGearDefaults() {
+      if (!confirm("לאפס את רשימת הציוד לברירת המחדל עם כל הכמויות?")) return;
+      writeGearDefaults();
+    }
+
+    // --- INITIALIZATION (ללא שאלות קופצות בטעינה!) ---
+    if (db) {
+      db.ref(`${DB_ROOT}/schedule`).on('value', snap => {
+        const val = snap.val();
+        if (!val) writeScheduleDefaults();
+        else renderSchedule(Object.values(val));
+      });
+      db.ref(`${DB_ROOT}/food`).on('value', snap => {
+        const val = snap.val();
+        if (!val) writeFoodDefaults();
+        else renderFood(Object.values(val));
+      });
+      db.ref(`${DB_ROOT}/gear`).on('value', snap => {
+        const val = snap.val();
+        if (!val) writeGearDefaults();
+        else renderGear(Object.values(val));
+      });
+    } else {
+      renderSchedule(localSchedule);
+      renderFood(localFood);
+      renderGear(localGear);
+    }
+  </script>
+</body>
+</html>
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
