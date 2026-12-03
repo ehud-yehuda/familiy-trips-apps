@@ -202,7 +202,7 @@
       { id: "s10", day: "tuesday", time: "15:00", title: "יציאה צפונה חזרה הביתה", desc: "עצירת התרעננות בדרך." }
     ];
 
-    // רשימת אוכל מפוצלת — מוצר אחד בלבד בכל שורה
+    // רשימת אוכל נקייה לחלוטין — פריט בודד אחד בלבד בכל שורה!
     const initialFood = [
       // מהבית (פישר-כהן)
       { id: "f01", name: "שמן זית", qty: "1 בקבוק", assignee: "פישר-כהן", done: false },
@@ -210,15 +210,15 @@
       { id: "f03", name: "מלח", qty: "1 יח'", assignee: "פישר-כהן", done: false },
       { id: "f04", name: "פלפל שחור", qty: "1 יח'", assignee: "פישר-כהן", done: false },
       { id: "f05", name: "פפריקה", qty: "1 יח'", assignee: "פישר-כהן", done: false },
-      { id: "f06", name: "כמון / תבלין לפויקה", qty: "1 יח'", assignee: "פישר-כהן", done: false },
+      { id: "f06", name: "תבלינים לפויקה", qty: "1 סט", assignee: "פישר-כהן", done: false },
       { id: "f07", name: "קפה שחור", qty: "1 שקית", assignee: "פישר-כהן", done: false },
       { id: "f08", name: "נס קפה", qty: "1 צנצנת", assignee: "פישר-כהן", done: false },
       { id: "f09", name: "תה", qty: "1 קופסה", assignee: "פישר-כהן", done: false },
       { id: "f10", name: "סוכר", qty: "1 ק\"ג", assignee: "פישר-כהן", done: false },
 
       // מאפים
-      { id: "f11", name: "לחמניות טריות (ליום א' + השלמה באילת)", qty: "30 יח'", assignee: "קנייה", done: false },
-      { id: "f12", name: "פיתות (לעל האש)", qty: "2 חבילות", assignee: "קנייה", done: false },
+      { id: "f11", name: "לחמניות טריות", qty: "30 יח'", assignee: "קנייה", done: false },
+      { id: "f12", name: "פיתות", qty: "2 חבילות", assignee: "קנייה", done: false },
       { id: "f13", name: "לחם פרוס", qty: "2 כיכרות", assignee: "קנייה", done: false },
 
       // שימורים וממרחים
@@ -227,66 +227,82 @@
       { id: "f16", name: "מלפפונים חמוצים", qty: "3 קופסאות", assignee: "קנייה", done: false },
       { id: "f17", name: "זיתים מגולענים", qty: "2 קופסאות", assignee: "קנייה", done: false },
       { id: "f18", name: "חומוס", qty: "2 קופסאות גדולות", assignee: "קנייה", done: false },
-      { id: "f19", name: "טחינה גולמית", qty: "1 בקבוק / צנצנת", assignee: "קנייה", done: false },
-      { id: "f20", name: "מיונז", qty: "1 צנצנת / בקבוק", assignee: "קנייה", done: false },
+      { id: "f19", name: "טחינה גולמית", qty: "1 צנצנת", assignee: "קנייה", done: false },
+      { id: "f20", name: "מיונז", qty: "1 צנצנת", assignee: "קנייה", done: false },
       { id: "f21", name: "קטשופ", qty: "1 בקבוק", assignee: "קנייה", done: false },
       { id: "f22", name: "ממרח שוקולד", qty: "1 קופסה", assignee: "קנייה", done: false },
 
       // בוקר וחלב
-      { id: "f23", name: "ביצים (לחביתות בוקר שני ושלישי)", qty: "24 יח'", assignee: "קנייה", done: false },
-      { id: "f24", name: "גבינה לבנה / קוטג'", qty: "4 גביעים", assignee: "קנייה", done: false },
-      { id: "f25", name: "גבינה צהובה פרוסה", qty: "2 חבילות", assignee: "קנייה", done: false },
-      { id: "f26", name: "חלב עמיד", qty: "2 קרטונים", assignee: "קנייה", done: false },
+      { id: "f23", name: "ביצים", qty: "24 יח'", assignee: "קנייה", done: false },
+      { id: "f24", name: "גבינה לבנה", qty: "2 גביעים", assignee: "קנייה", done: false },
+      { id: "f25", name: "קוטג'", qty: "2 גביעים", assignee: "קנייה", done: false },
+      { id: "f26", name: "גבינה צהובה פרוסה", qty: "2 חבילות", assignee: "קנייה", done: false },
+      { id: "f27", name: "חלב עמיד", qty: "2 קרטונים", assignee: "קנייה", done: false },
 
       // על האש (יום א')
-      { id: "f27", name: "פרגיות מתובלות (על האש)", qty: "2 ק\"ג", assignee: "קנייה", done: false },
-      { id: "f28", name: "קבבים / המבורגרים (על האש)", qty: "1.5 ק\"ג", assignee: "קנייה", done: false },
-      { id: "f29", name: "נקניקיות (על האש)", qty: "1 חבילה גדולה", assignee: "קנייה", done: false },
-      { id: "f30", name: "סטייקים / שיפודים (על האש)", qty: "1.5 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f28", name: "פרגיות מתובלות", qty: "2 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f29", name: "קבבים", qty: "1.5 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f30", name: "נקניקיות", qty: "1 חבילה גדולה", assignee: "קנייה", done: false },
+      { id: "f31", name: "סטייקים", qty: "1.5 ק\"ג", assignee: "קנייה", done: false },
 
       // פויקה (יום ב' - לקנייה באילת)
-      { id: "f31", name: "בשר בקר קוביות / כרעי עוף (לפויקה באילת)", qty: "2.5 ק\"ג", assignee: "קנייה", done: false },
-      { id: "f32", name: "רסק עגבניות (לפויקה)", qty: "2 קופסאות קטנות", assignee: "קנייה", done: false },
-      { id: "f33", name: "סילאן (לפויקה)", qty: "1 בקבוק", assignee: "קנייה", done: false },
-      { id: "f34", name: "יין אדום לבישול (לפויקה)", qty: "1 בקבוק", assignee: "קנייה", done: false },
+      { id: "f32", name: "בשר בקר קוביות לפויקה (קנייה באילת)", qty: "2.5 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f33", name: "רסק עגבניות", qty: "2 קופסאות קטנות", assignee: "קנייה", done: false },
+      { id: "f34", name: "סילאן", qty: "1 בקבוק", assignee: "קנייה", done: false },
+      { id: "f35", name: "יין אדום לבישול", qty: "1 בקבוק", assignee: "קנייה", done: false },
 
-      // ירקות, פירות ושתייה
-      { id: "f35", name: "עגבניות", qty: "3 ק\"ג", assignee: "קנייה", done: false },
-      { id: "f36", name: "מלפפונים", qty: "3 ק\"ג", assignee: "קנייה", done: false },
-      { id: "f37", name: "גמבות / פלפלים", qty: "8 יח'", assignee: "קנייה", done: false },
-      { id: "f38", name: "לימונים", qty: "6 יח'", assignee: "קנייה", done: false },
-      { id: "f39", name: "פטרוזיליה / כוסברה", qty: "1 צרור", assignee: "קנייה", done: false },
-      { id: "f40", name: "בצל יבש", qty: "2 ק\"ג", assignee: "קנייה", done: false },
-      { id: "f41", name: "שום", qty: "2 ראשים", assignee: "קנייה", done: false },
-      { id: "f42", name: "תפוחי אדמה (לפויקה)", qty: "2.5 ק\"ג", assignee: "קנייה", done: false },
-      { id: "f43", name: "בטטות (לפויקה)", qty: "1.5 ק\"ג", assignee: "קנייה", done: false },
-      { id: "f44", name: "גזר (לפויקה)", qty: "1 ק\"ג", assignee: "קנייה", done: false },
-      { id: "f45", name: "תפוחים", qty: "2 ק\"ג", assignee: "קנייה", done: false },
-      { id: "f46", name: "בננות", qty: "1.5 ק\"ג", assignee: "קנייה", done: false },
-      { id: "f47", name: "קלמנטינות", qty: "2 ק\"ג", assignee: "קנייה", done: false },
-      { id: "f48", name: "חטיפים מלוחים / מתוקים למסלולים", qty: "6 חבילות", assignee: "קנייה", done: false },
-      { id: "f49", name: "עוגיות לקפה", qty: "2 חבילות", assignee: "קנייה", done: false },
-      { id: "f50", name: "מים מינרליים", qty: "4 שישיות", assignee: "קנייה", done: false },
-      { id: "f51", name: "שתייה קלה / מיצים", qty: "4 בקבוקים", assignee: "קנייה", done: false }
+      // ירקות
+      { id: "f36", name: "עגבניות", qty: "3 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f37", name: "מלפפונים", qty: "3 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f38", name: "גמבות", qty: "8 יח'", assignee: "קנייה", done: false },
+      { id: "f39", name: "לימונים", qty: "6 יח'", assignee: "קנייה", done: false },
+      { id: "f40", name: "פטרוזיליה", qty: "1 צרור", assignee: "קנייה", done: false },
+      { id: "f41", name: "בצל יבש", qty: "2 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f42", name: "שום", qty: "2 ראשים", assignee: "קנייה", done: false },
+      { id: "f43", name: "תפוחי אדמה", qty: "2.5 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f44", name: "בטטות", qty: "1.5 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f45", name: "גזר", qty: "1 ק\"ג", assignee: "קנייה", done: false },
+
+      // פירות, חטיפים ושתייה
+      { id: "f46", name: "תפוחים", qty: "2 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f47", name: "בננות", qty: "1.5 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f48", name: "קלמנטינות", qty: "2 ק\"ג", assignee: "קנייה", done: false },
+      { id: "f49", name: "חטיפים מלוחים", qty: "4 חבילות", assignee: "קנייה", done: false },
+      { id: "f50", name: "חטיפים מתוקים", qty: "4 חבילות", assignee: "קנייה", done: false },
+      { id: "f51", name: "עוגיות", qty: "2 חבילות", assignee: "קנייה", done: false },
+      { id: "f52", name: "מים מינרליים", qty: "4 שישיות", assignee: "קנייה", done: false },
+      { id: "f53", name: "שתייה קלה", qty: "4 בקבוקים", assignee: "קנייה", done: false }
     ];
 
+    // רשימת ציוד — פריט בודד אחד בלבד בכל שורה!
     const initialGear = [
-      { id: "g1", name: "סיר פויקה + חצובה + כפפות עמידות לחום", qty: "1 סט", assignee: "פישר-כהן", done: false },
-      { id: "g2", name: "צידנית גדולה + קרחונים (לשינוע בשר ומוצרים)", qty: "1 יח'", assignee: "פישר-כהן", done: false },
-      { id: "g3", name: "קרש חיתוך + סכין שף טובה + מצקת", qty: "1 סט", assignee: "פישר-כהן", done: false },
-      { id: "g4", name: "מנגל + רשת + מלקחיים ונפנף", qty: "1 סט", assignee: "טרם שובץ", done: false },
-      { id: "g5", name: "פחמים + מדליק פחמים + גפרורים/מצית", qty: "2 שקים", assignee: "טרם שובץ", done: false },
-      { id: "g6", name: "מחצלת גדולה לחוף (ליום שלישי)", qty: "1 יח'", assignee: "טרם שובץ", done: false },
-      { id: "g7", name: "קערות סלט גדולות להגשה + קופסאות אחסון", qty: "3 קערות", assignee: "טרם שובץ", done: false },
-      { id: "g8", name: "מגבות נייר", qty: "3 גלילים", assignee: "טרם שובץ", done: false },
-      { id: "g9", name: "מגבונים לחים", qty: "2 חבילות", assignee: "טרם שובץ", done: false },
-      { id: "g10", name: "שקיות אשפה גדולות וחזקות", qty: "1 גליל", assignee: "טרם שובץ", done: false },
-      { id: "g11", name: "רדיד אלומיניום", qty: "1 גליל", assignee: "טרם שובץ", done: false }
+      { id: "g01", name: "סיר פויקה", qty: "1 יח'", assignee: "פישר-כהן", done: false },
+      { id: "g02", name: "חצובה לפויקה", qty: "1 יח'", assignee: "פישר-כהן", done: false },
+      { id: "g03", name: "כפפות עמידות לחום", qty: "1 זוג", assignee: "פישר-כהן", done: false },
+      { id: "g04", name: "צידנית גדולה", qty: "1 יח'", assignee: "פישר-כהן", done: false },
+      { id: "g05", name: "קרחונים לצידנית", qty: "4 יח'", assignee: "פישר-כהן", done: false },
+      { id: "g06", name: "קרש חיתוך", qty: "1 יח'", assignee: "פישר-כהן", done: false },
+      { id: "g07", name: "סכין שף", qty: "1 יח'", assignee: "פישר-כהן", done: false },
+      { id: "g08", name: "מצקת", qty: "1 יח'", assignee: "פישר-כהן", done: false },
+      { id: "g09", name: "מנגל", qty: "1 יח'", assignee: "טרם שובץ", done: false },
+      { id: "g10", name: "רשת למנגל", qty: "1 יח'", assignee: "טרם שובץ", done: false },
+      { id: "g11", name: "מלקחיים למנגל", qty: "1 יח'", assignee: "טרם שובץ", done: false },
+      { id: "g12", name: "נפנף", qty: "1 יח'", assignee: "טרם שובץ", done: false },
+      { id: "g13", name: "פחמים", qty: "2 שקים", assignee: "טרם שובץ", done: false },
+      { id: "g14", name: "מדליק פחמים", qty: "1 חבילה", assignee: "טרם שובץ", done: false },
+      { id: "g15", name: "מצית", qty: "1 יח'", assignee: "טרם שובץ", done: false },
+      { id: "g16", name: "מחצלת גדולה לחוף", qty: "1 יח'", assignee: "טרם שובץ", done: false },
+      { id: "g17", name: "קערות סלט גדולות", qty: "3 יח'", assignee: "טרם שובץ", done: false },
+      { id: "g18", name: "קופסאות אחסון", qty: "3 יח'", assignee: "טרם שובץ", done: false },
+      { id: "g19", name: "מגבות נייר", qty: "3 גלילים", assignee: "טרם שובץ", done: false },
+      { id: "g20", name: "מגבונים לחים", qty: "2 חבילות", assignee: "טרם שובץ", done: false },
+      { id: "g21", name: "שקיות אשפה גדולות", qty: "1 גליל", assignee: "טרם שובץ", done: false },
+      { id: "g22", name: "רדיד אלומיניום", qty: "1 גליל", assignee: "טרם שובץ", done: false }
     ];
 
-    const KEY_FOOD = 'eilat_food_v2';
-    const KEY_GEAR = 'eilat_gear_v2';
-    const KEY_SCHED = 'eilat_sched_v2';
+    const KEY_FOOD = 'eilat_food_v3';
+    const KEY_GEAR = 'eilat_gear_v3';
+    const KEY_SCHED = 'eilat_sched_v3';
 
     let localSchedule = JSON.parse(localStorage.getItem(KEY_SCHED)) || defaultSchedule;
     let localFood = JSON.parse(localStorage.getItem(KEY_FOOD)) || initialFood;
@@ -686,7 +702,7 @@
       writeGearDefaults();
     }
 
-    // --- INITIALIZATION (ללא שאלות קופצות בטעינה!) ---
+    // --- INITIALIZATION ---
     if (db) {
       db.ref(`${DB_ROOT}/schedule`).on('value', snap => {
         const val = snap.val();
