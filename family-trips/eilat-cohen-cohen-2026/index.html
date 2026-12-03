@@ -361,8 +361,7 @@
       }
     }
 
-    function resetScheduleDefaults() {
-      if (!confirm("לאפס את הלו\"ז לברירת המחדל?")) return;
+    function writeScheduleDefaults() {
       if (db) {
         const schedMap = {};
         defaultSchedule.forEach(i => schedMap[i.id] = i);
@@ -372,6 +371,11 @@
         localStorage.setItem(KEY_SCHED, JSON.stringify(localSchedule));
         renderSchedule(localSchedule);
       }
+    }
+
+    function resetScheduleDefaults() {
+      if (!confirm("לאפס את הלו\"ז לברירת המחדל?")) return;
+      writeScheduleDefaults();
     }
 
     // --- FOOD ---
@@ -493,8 +497,7 @@
       }
     }
 
-    function resetFoodDefaults() {
-      if (!confirm("לאפס את רשימת האוכל לברירת המחדל עם כל הכמויות?")) return;
+    function writeFoodDefaults() {
       if (db) {
         const foodMap = {};
         initialFood.forEach(item => foodMap[item.id] = item);
@@ -504,6 +507,11 @@
         localStorage.setItem(KEY_FOOD, JSON.stringify(localFood));
         renderFood(localFood);
       }
+    }
+
+    function resetFoodDefaults() {
+      if (!confirm("לאפס את רשימת האוכל לברירת המחדל עם כל הכמויות?")) return;
+      writeFoodDefaults();
     }
 
     // --- GEAR ---
@@ -623,8 +631,7 @@
       }
     }
 
-    function resetGearDefaults() {
-      if (!confirm("לאפס את רשימת הציוד לברירת המחדל עם כל הכמויות?")) return;
+    function writeGearDefaults() {
       if (db) {
         const gearMap = {};
         initialGear.forEach(item => gearMap[item.id] = item);
@@ -636,21 +643,26 @@
       }
     }
 
-    // --- INITIALIZATION ---
+    function resetGearDefaults() {
+      if (!confirm("לאפס את רשימת הציוד לברירת המחדל עם כל הכמויות?")) return;
+      writeGearDefaults();
+    }
+
+    // --- INITIALIZATION (ללא שאלות קופצות בטעינה!) ---
     if (db) {
       db.ref(`${DB_ROOT}/schedule`).on('value', snap => {
         const val = snap.val();
-        if (!val) resetScheduleDefaults();
+        if (!val) writeScheduleDefaults();
         else renderSchedule(Object.values(val));
       });
       db.ref(`${DB_ROOT}/food`).on('value', snap => {
         const val = snap.val();
-        if (!val) resetFoodDefaults();
+        if (!val) writeFoodDefaults();
         else renderFood(Object.values(val));
       });
       db.ref(`${DB_ROOT}/gear`).on('value', snap => {
         const val = snap.val();
-        if (!val) resetGearDefaults();
+        if (!val) writeGearDefaults();
         else renderGear(Object.values(val));
       });
     } else {
